@@ -51,6 +51,7 @@ func TestRunGRPCServerStartupErrors(t *testing.T) {
 		{name: "non-loopback TCP is unsupported", endpoint: "tcp://192.0.2.1:0", message: "only Unix domain sockets"},
 		{name: "a directory must not be removed as a stale socket", endpoint: "unix://" + blockedPath, message: "not a socket"},
 		{name: "a regular-file parent prevents endpoint inspection", endpoint: "unix://" + filepath.Join(blockedPath, "keep", "csi.sock"), message: "failed to inspect endpoint"},
+		{name: "a missing parent prevents socket binding", endpoint: "unix://" + filepath.Join(blockedPath, "missing", "csi.sock"), message: "failed to listen"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
