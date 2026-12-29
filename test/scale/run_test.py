@@ -212,8 +212,13 @@ class PerfScaleTest:
                 # Shell redirection previously truncated the log on every retry.
                 stdout_file.seek(0)
                 stdout_file.truncate()
-            process = subprocess.run(command, shell=False, text=True,
-                                     stdout=stdout, check=False)
+            process = subprocess.run(
+                command,
+                shell=False,
+                text=True,
+                stdout=stdout,
+                check=False,
+            )
             retries -=1
             if process.returncode == 0:
                 break
@@ -232,8 +237,12 @@ class PerfScaleTest:
     def setup(self, current_scale):
         logger.info("reinstalling CSI driver")
         self.run_command([os.path.join(ROOT_PATH, "deploy", "uninstall-driver.sh")])
-        self.run_command([os.path.join(ROOT_PATH, "deploy", "install-driver.sh"),
-                          "local"])
+        self.run_command(
+            [
+                os.path.join(ROOT_PATH, "deploy", "install-driver.sh"),
+                "local",
+            ]
+        )
         if os.path.exists(self._csi_log_path):
             pass
         else:
@@ -249,12 +258,23 @@ class PerfScaleTest:
     def deploy_workload(self):
         logger.info("deploying workload")
         self.run_command(
-            ["kubectl", "apply", "-f", self._generated_workload_yaml]
+            [
+                "kubectl",
+                "apply",
+                "-f",
+                self._generated_workload_yaml,
+            ]
         )
         logger.info("waiting for workload ready")
         self.run_command(
-            ["kubectl", "rollout", "status", "deployment", "scale-test-set",
-             "--timeout=600s"]
+            [
+                "kubectl",
+                "rollout",
+                "status",
+                "deployment",
+                "scale-test-set",
+                "--timeout=600s",
+            ]
         )
         logger.info("workload was ready")
 
@@ -268,26 +288,47 @@ class PerfScaleTest:
         """
         logger.info("deleting workload")
         self.run_command(
-            ["kubectl", "delete", "-f", self._generated_workload_yaml,
-             "--ignore-not-found", "--wait=true", "--timeout=600s"]
+            [
+                "kubectl",
+                "delete",
+                "-f",
+                self._generated_workload_yaml,
+                "--ignore-not-found",
+                "--wait=true",
+                "--timeout=600s",
+            ]
         )
         logger.info("workload was deleted")
 
     def collection_logs(self):
         logger.info("collecting CSI log")
         controller_pods = self.run_command(
-            ["kubectl", "get", "pods", "-nkube-system",
-             "--selector=app=csi-azurelustre-controller", "-o", "json"],
-            need_stdout=True
+            [
+                "kubectl",
+                "get",
+                "pods",
+                "-nkube-system",
+                "--selector=app=csi-azurelustre-controller",
+                "-o",
+                "json",
+            ],
+            need_stdout=True,
         )
         controller_pods = [pod["metadata"]["name"]
                            for pod in json.loads(controller_pods)["items"]]
         logger.info("got controller pods %s", controller_pods)
 
         node_pods = self.run_command(
-            ["kubectl", "get", "pods", "-nkube-system",
-             "--selector=app=csi-azurelustre-node", "-o", "json"],
-            need_stdout=True
+            [
+                "kubectl",
+                "get",
+                "pods",
+                "-nkube-system",
+                "--selector=app=csi-azurelustre-node",
+                "-o",
+                "json",
+            ],
+            need_stdout=True,
         )
         node_pods = [pod["metadata"]["name"]
                      for pod in json.loads(node_pods)["items"]]
@@ -299,8 +340,15 @@ class PerfScaleTest:
             try:
                 with open(log_path, "w", encoding="utf-8") as log_file:
                     self.run_command(
-                        ["kubectl", "logs", pod, "-nkube-system", "-cazurelustre"],
-                        raise_error=False, stdout_file=log_file,
+                        [
+                            "kubectl",
+                            "logs",
+                            pod,
+                            "-nkube-system",
+                            "-cazurelustre",
+                        ],
+                        raise_error=False,
+                        stdout_file=log_file,
                     )
             except OSError as error:
                 logger.warning("failed to collect logs for pod %s into %s: %s",
